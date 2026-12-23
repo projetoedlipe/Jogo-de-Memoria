@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Jogo da Memória</title>
+<HTA:APPLICATION
+  ID="AppJogoMemoria"
+  APPLICATIONNAME="Jogo da Memoria"
+  BORDER="thin"
+  BORDERSTYLE="normal"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="no"
+  MINIMIZEBUTTON="yes"
+  SCROLL="no"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.2"
+  WINDOWSTATE="normal"
+/>
+<style>
+  html, body {
+    overflow: hidden;
+    height: 100%;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background-color: #f0f4f8;
+    color: #1e293b;
+    padding: 12px;
+    user-select: none;
+  }
+  .container {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    border: 1px solid #cbd5e1;
+  }
+  .header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 19px;
+    color: #0f172a;
+    margin: 0;
+  }
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-icon {
+    background-color: #e2e8f0;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-icon:hover {
+    background-color: #cbd5e1;
+  }
+  .config-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .config-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .config-bar label {
+    font-weight: 600;
+    color: #475569;
+  }
+  select {
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 12px;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .scoreboard {
+    display: flex;
+    justify-content: space-around;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 7px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .score-item span {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .score-item strong {
+    font-size: 16px;
+    color: #1d4ed8;
+  }
+  .score-item.pares strong {
+    color: #059669;
+  }
+  .score-item.tempo strong {
+    color: #7c3aed;
+  }
+  .board-wrapper {
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 2px dashed #cbd5e1;
+    padding: 8px;
+    margin-bottom: 6px;
+  }
+  .memory-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 6px;
+    table-layout: fixed;
+  }
+  .memory-table td {
+    padding: 0;
+  }
+  .card {
+    width: 100%;
+    height: 66px;
+    border-radius: 8px;
+    border: 2px solid #93c5fd;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 3px;
+    text-align: center;
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .board-5col .card {
+    height: 62px;
+    font-size: 20px;
+  }
+  .card:hover {
+    background: #1d4ed8;
+  }
+  .card.revealed,
+  .card.matched,
+  .card.previewing {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #94a3b8;
+    cursor: default;
+  }
+  .card.previewing {
+    border-color: #8b5cf6;
+    background: #f5f3ff;
+  }
+  .card.matched {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .card.wrong {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #991b1b;
+  }
+  .card.text-mode {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  .board-5col .card.text-mode {
+    font-size: 11px;
+  }
+  .lang-tag {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 2px;
+  }
+  .flag-code {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #334155;
+    margin-bottom: 2px;
+  }
+  .flag-emoji {
+    display: block;
+    font-size: 20px;
+    line-height: 1.1;
+  }
+  .feedback {
+    height: 20px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 20px;
+    color: #475569;
+  }
+  .feedback.ok {
+    color: #059669;
+  }
+  .feedback.preview-msg {
+    color: #7c3aed;
+  }
+  .feedback.warn-msg {
+    color: #d97706;
+  }
+  .errors-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
+  .errors-info {
+    font-size: 12px;
+    font-weight: 600;
+    color: #991b1b;
+  }
+  .errors-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-train-errors {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+  .btn-train-errors:disabled {
+    background-color: #fca5a5;
+    cursor: default;
+  }
+  .btn-clear-errors {
+    background-color: transparent;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 7px;
+    cursor: pointer;
+  }
+  .btn-clear-errors:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .records-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+  .records-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .records-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+    text-transform: uppercase;
+  }
+  .records-theme-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #2563eb;
+    background: #dbeafe;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin-left: 4px;
+  }
+  .records-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 5px 0;
+    table-layout: fixed;
+  }
+  .record-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px;
+    text-align: center;
+  }
+  .record-card span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+  .record-card strong {
+    font-size: 11px;
+    color: #0f172a;
+  }
+  .footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 7px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary-sm {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+  .btn-primary-sm:hover {
+    background-color: #1d4ed8;
+  }
+  .btn-danger-soft {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    cursor: pointer;
+  }
+  .btn-danger-soft:hover {
+    background-color: #fecaca;
+  }
+  .save-status {
+    font-size: 11px;
+    color: #059669;
+    font-weight: 600;
+  }
+  .save-status.warn {
+    color: #d97706;
+  }
+
+  /* Tema Escuro */
+  body.dark-theme {
+    background-color: #0f172a;
+    color: #f1f5f9;
+  }
+  body.dark-theme .container {
+    background: #1e293b;
+    border-color: #334155;
+  }
+  body.dark-theme h1 {
+    color: #f8fafc;
+  }
+  body.dark-theme .btn-icon {
+    background-color: #334155;
+    color: #f1f5f9;
+    border-color: #475569;
+  }
+  body.dark-theme .btn-icon:hover {
+    background-color: #475569;
+  }
+  body.dark-theme .config-bar {
+    background: #0f172a;
+    border-color: #334155;
+  }
+  body.dark-theme .config-bar label {
+    color: #94a3b8;
+  }
+  body.dark-theme select {
+    background: #1e293b;
+    border-color: #475569;
+    color: #f1f5f9;
+  }
+  body.dark-theme .scoreboard {
+    background: #172554;
+    border-color: #1e3a8a;
+  }
+  body.dark-theme .score-item span {
+    color: #93c5fd;
+  }
+  body.dark-theme .score-item strong {
+    color: #60a5fa;
+  }
+  body.dark-theme .score-item.pares strong {
+    color: #34d399;
+  }
+  body.dark-theme .score-item.tempo strong {
+    color: #c084fc;
+  }
+  body.dark-theme .board-wrapper {
+    background: #0f172a;
+    border-color: #475569;
+  }
+  body.dark-theme .card {
+    background: #2563eb;
+    border-color: #3b82f6;
+  }
+  body.dark-theme .card:hover {
+    background: #3b82f6;
+  }
+  body.dark-theme .card.revealed,
+  body.dark-theme .card.matched,
+  body.dark-theme .card.previewing {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #64748b;
+  }
+  body.dark-theme .card.previewing {
+    background: #2e1065;
+    border-color: #a855f7;
+  }
+  body.dark-theme .card.matched {
+    background: #064e3b;
+    border-color: #10b981;
+    color: #a7f3d0;
+  }
+  body.dark-theme .card.wrong {
+    background: #451a1d;
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  body.dark-theme .lang-tag {
+    color: #94a3b8;
+  }
+  body.dark-theme .flag-code {
+    background: #334155;
+    color: #e2e8f0;
+  }
+  body.dark-theme .feedback {
+    color: #94a3b8;
+  }
+  body.dark-theme .feedback.ok {
+    color: #34d399;
+  }
+  body.dark-theme .feedback.preview-msg {
+    color: #c084fc;
+  }
+  body.dark-theme .feedback.warn-msg {
+    color: #fbbf24;
+  }
+  body.dark-theme .errors-bar {
+    background: #2b1419;
+    border-color: #7f1d1d;
+  }
+  body.dark-theme .errors-info {
+    color: #fca5a5;
+  }
+  body.dark-theme .btn-train-errors:disabled {
+    background-color: #7f1d1d;
+    color: #fca5a5;
+  }
+  body.dark-theme .btn-clear-errors {
+    color: #fca5a5;
+    border-color: #7f1d1d;
+  }
+  body.dark-theme .records-section {
+    background: #0f172a;
+    border-color: #334155;
+  }
+  body.dark-theme .records-title {
+    color: #cbd5e1;
+  }
+  body.dark-theme .records-theme-tag {
+    background: #1e3a8a;
+    color: #93c5fd;
+  }
+  body.dark-theme .record-card {
+    background: #1e293b;
+    border-color: #334155;
+  }
+  body.dark-theme .record-card span {
+    color: #94a3b8;
+  }
+  body.dark-theme .record-card strong {
+    color: #f8fafc;
+  }
+  body.dark-theme .footer-actions {
+    border-top-color: #334155;
+  }
+  body.dark-theme .btn-primary-sm {
+    background-color: #3b82f6;
+  }
+  body.dark-theme .btn-danger-soft {
+    background-color: #451a1d;
+    color: #fca5a5;
+    border-color: #7f1d1d;
+  }
+  body.dark-theme .save-status {
+    color: #34d399;
+  }
+  body.dark-theme .save-status.warn {
+    color: #fbbf24;
+  }
+</style>
+<script>
+  function ajustarJanelaAoConteudo() {
+    try {
+      var container = document.getElementById("mainContainer");
+      var larguraAlvo = 590;
+      var alturaConteudo = container ? container.offsetHeight + 68 : 740;
+      var maxAlturaTela = window.screen ? window.screen.availHeight - 24 : 820;
+      var alturaFinal = Math.min(Math.max(alturaConteudo, 660), maxAlturaTela);
+
+      window.resizeTo(larguraAlvo, alturaFinal);
+
+      if (window.screen) {
+        var posX = Math.max(0, Math.floor((window.screen.availWidth - larguraAlvo) / 2));
+        var posY = Math.max(0, Math.floor((window.screen.availHeight - alturaFinal) / 2));
+        window.moveTo(posX, posY);
+      }
+    } catch (e) {}
+  }
+
+  var temaEscuroAtivo = false;
+  var somAtivo = true;
+
+  var cartas = [];
+  var cartasViradas = [];
+  var bloqueado = false;
+  var movimentos = 0;
+  var paresEncontrados = 0;
+  var totalPares = 8;
+  var segundos = 0;
+  var intervaloTempo = null;
+  var timeoutPreview = null;
+  var intervaloCountdown = null;
+  var jogoIniciado = false;
+  var modoTreinoErrosAtivo = false;
+  var tentativasPorPar = {};
+
+  var NOMES_TEMAS = {
+    animais: "Animais",
+    frutas: "Frutas",
+    objetos: "Objetos",
+    bandeiras: "Bandeiras",
+    ingles: "Inglês ↔ PT",
+    tabuada: "Tabuada (×)",
+    operacoes: "Operações"
+  };
+
+  var recordes = {};
+  var historicoErros = {};
+
+  function criarEstruturaRecordesVazia() {
+    var obj = {};
+    var chaves = ["animais", "frutas", "objetos", "bandeiras", "ingles", "tabuada", "operacoes"];
+    for (var i = 0; i < chaves.length; i++) {
+      obj[chaves[i]] = { facil: null, medio: null, dificil: null };
+    }
+    return obj;
+  }
+
+  var TEMAS_ICONES = {
+    animais: ["🐶", "🐱", "🦊", "🐻", "🐼", "🦁", "🐸", "🐵", "🐧", "🦉", "🐢", "🐙"],
+    frutas: ["🍎", "🍌", "🍇", "🍉", "🍓", "🍒", "🍍", "🥝", "🍑", "🥭", "🍋", "🥥"],
+    objetos: ["🚀", "🎸", "⚽", "🎯", "🎲", "🧩", "🎨", "📷", "🔑", "💡", "⏰", "🧭"]
+  };
+
+  var TEMA_BANDEIRAS = [
+    { flag: "🇧🇷", code: "BRA", nome: "Brasil" },
+    { flag: "🇺🇸", code: "EUA", nome: "Estados Unidos" },
+    { flag: "🇯🇵", code: "JPN", nome: "Japão" },
+    { flag: "🇫🇷", code: "FRA", nome: "França" },
+    { flag: "🇩🇪", code: "ALE", nome: "Alemanha" },
+    { flag: "🇮🇹", code: "ITA", nome: "Itália" },
+    { flag: "🇪🇸", code: "ESP", nome: "Espanha" },
+    { flag: "🇦🇷", code: "ARG", nome: "Argentina" },
+    { flag: "🇨🇦", code: "CAN", nome: "Canadá" },
+    { flag: "🇬🇧", code: "GBR", nome: "Reino Unido" },
+    { flag: "🇵🇹", code: "PRT", nome: "Portugal" },
+    { flag: "🇲🇽", code: "MEX", nome: "México" },
+    { flag: "🇰🇷", code: "COR", nome: "Coreia do Sul" },
+    { flag: "🇦🇺", code: "AUS", nome: "Austrália" }
+  ];
+
+  var TEMA_INGLES = [
+    { en: "House", pt: "Casa" },
+    { en: "Water", pt: "Água" },
+    { en: "Book", pt: "Livro" },
+    { en: "Tree", pt: "Árvore" },
+    { en: "Sun", pt: "Sol" },
+    { en: "Moon", pt: "Lua" },
+    { en: "Time", pt: "Tempo" },
+    { en: "Friend", pt: "Amigo" },
+    { en: "Food", pt: "Comida" },
+    { en: "Key", pt: "Chave" },
+    { en: "Bird", pt: "Pássaro" },
+    { en: "Bridge", pt: "Ponte" },
+    { en: "Cloud", pt: "Nuvem" },
+    { en: "Window", pt: "Janela" },
+    { en: "Star", pt: "Estrela" },
+    { en: "River", pt: "Rio" }
+  ];
+
+  function obterCaminhoArquivo() {
+    var path = decodeURIComponent(window.location.pathname || "");
+    if (path.charAt(0) === "/") {
+      path = path.substring(1);
+    }
+    path = path.replace(/\//g, "\\");
+    var idx = path.lastIndexOf("\\");
+    var pasta = idx !== -1 ? path.substring(0, idx) : ".";
+    return pasta + "\\historico_memoria.json";
+  }
+
+  function detectarTemaWindows() {
+    try {
+      var shell = new ActiveXObject("WScript.Shell");
+      var val = shell.RegRead("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\\AppsUseLightTheme");
+      temaEscuroAtivo = (val === 0);
+    } catch (e) {
+      temaEscuroAtivo = false;
+    }
+    atualizarVisualTema();
+  }
+
+  function atualizarVisualTema() {
+    var btnTema = document.getElementById("btnAlternarTema");
+    if (temaEscuroAtivo) {
+      document.body.className = "dark-theme";
+      if (btnTema) btnTema.innerText = "☀ Claro";
+    } else {
+      document.body.className = "";
+      if (btnTema) btnTema.innerText = "🌙 Escuro";
+    }
+  }
+
+  function alternarTemaManual() {
+    temaEscuroAtivo = !temaEscuroAtivo;
+    atualizarVisualTema();
+  }
+
+  function tocarSom(tipo) {
+    if (!somAtivo) return;
+    try {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        var ctx = new AudioContextClass();
+        var agora = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (tipo === "match") {
+          osc.frequency.setValueAtTime(523.25, agora);
+          gain.gain.setValueAtTime(0.08, agora);
+          osc.start(agora);
+          osc.stop(agora + 0.14);
+        } else if (tipo === "win") {
+          osc.frequency.setValueAtTime(659.25, agora);
+          gain.gain.setValueAtTime(0.1, agora);
+          osc.start(agora);
+          osc.stop(agora + 0.25);
+        }
+        return;
+      }
+    } catch (e) {}
+
+    if (tipo === "match" || tipo === "win") {
+      try {
+        var shell = new ActiveXObject("WScript.Shell");
+        shell.Run("rundll32 user32.dll,MessageBeep 64", 0, false);
+      } catch (e2) {}
+    }
+  }
+
+  function atualizarVisualSom() {
+    var btnSom = document.getElementById("btnAlternarSom");
+    if (btnSom) {
+      btnSom.innerText = somAtivo ? "🔊 Som" : "🔇 Mudo";
+    }
+  }
+
+  function alternarSom() {
+    somAtivo = !somAtivo;
+    atualizarVisualSom();
+    if (somAtivo) {
+      tocarSom("match");
+    }
+    salvarDadosNoArquivo();
+  }
+
+  function atualizarStatus(mensagem, aviso) {
+    var statusEl = document.getElementById("statusArquivo");
+    if (!statusEl) return;
+    statusEl.className = aviso ? "save-status warn" : "save-status";
+    statusEl.innerText = mensagem;
+  }
+
+  function salvarDadosNoArquivo() {
+    try {
+      var caminho = obterCaminhoArquivo();
+      var tempoPreviewEl = document.getElementById("tempoPreview");
+      var tempoPreview = tempoPreviewEl ? tempoPreviewEl.value : "0";
+
+      var dados = {
+        recordesPorTema: recordes,
+        historicoErros: historicoErros,
+        tempoPreview: tempoPreview,
+        somAtivo: somAtivo
+      };
+
+      var stream = new ActiveXObject("ADODB.Stream");
+      stream.Type = 2;
+      stream.Charset = "utf-8";
+      stream.Open();
+      stream.WriteText(JSON.stringify(dados, null, 2));
+      stream.SaveToFile(caminho, 2);
+      stream.Close();
+
+      atualizarStatus("Salvo em historico_memoria.json", false);
+    } catch (e) {
+      atualizarStatus("Aviso: erro ao salvar JSON local", true);
+    }
+  }
+
+  function carregarDadosDoArquivo() {
+    recordes = criarEstruturaRecordesVazia();
+    historicoErros = {};
+    try {
+      var fso = new ActiveXObject("Scripting.FileSystemObject");
+      var caminho = obterCaminhoArquivo();
+      if (fso.FileExists(caminho)) {
+        var stream = new ActiveXObject("ADODB.Stream");
+        stream.Type = 2;
+        stream.Charset = "utf-8";
+        stream.Open();
+        stream.LoadFromFile(caminho);
+        var conteudo = stream.ReadText();
+        stream.Close();
+
+        if (conteudo) {
+          var dados = JSON.parse(conteudo);
+          if (dados) {
+            if (dados.tempoPreview !== undefined) {
+              var tempoPreviewEl = document.getElementById("tempoPreview");
+              if (tempoPreviewEl) tempoPreviewEl.value = String(dados.tempoPreview);
+            }
+            if (typeof dados.somAtivo === "boolean") {
+              somAtivo = dados.somAtivo;
+            }
+            if (dados.historicoErros && typeof dados.historicoErros === "object") {
+              historicoErros = dados.historicoErros;
+            }
+            if (dados.recordesPorTema) {
+              var temas = ["animais", "frutas", "objetos", "bandeiras", "ingles", "tabuada", "operacoes"];
+              for (var i = 0; i < temas.length; i++) {
+                var t = temas[i];
+                if (dados.recordesPorTema[t]) {
+                  recordes[t].facil = dados.recordesPorTema[t].facil || null;
+                  recordes[t].medio = dados.recordesPorTema[t].medio || null;
+                  recordes[t].dificil = dados.recordesPorTema[t].dificil || null;
+                }
+              }
+            }
+            atualizarStatus("Histórico carregado (.json)", false);
+            return;
+          }
+        }
+      }
+      atualizarStatus("Salva em historico_memoria.json", false);
+    } catch (e) {
+      atualizarStatus("Novo histórico iniciado", true);
+    }
+  }
+
+  function formatarTempo(seg) {
+    var m = Math.floor(seg / 60);
+    var s = seg % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function renderizarRecordes() {
+    var tema = document.getElementById("temaCartas").value;
+    var tagEl = document.getElementById("tagTemaRecorde");
+    if (tagEl) {
+      tagEl.innerText = NOMES_TEMAS[tema] || tema;
+    }
+
+    var recTema = recordes[tema] || { facil: null, medio: null, dificil: null };
+    var niveis = ["facil", "medio", "dificil"];
+    for (var i = 0; i < niveis.length; i++) {
+      var nv = niveis[i];
+      var el = document.getElementById("rec-" + nv);
+      var rec = recTema[nv];
+      if (el) {
+        if (rec) {
+          el.innerText = rec.movimentos + " mov · " + formatarTempo(rec.tempo);
+        } else {
+          el.innerText = "—";
+        }
+      }
+    }
+  }
+
+  function atualizarPainelErros() {
+    var tema = document.getElementById("temaCartas").value;
+    var listaTema = historicoErros[tema] || [];
+    var qtd = listaTema.length;
+    var infoEl = document.getElementById("infoErrosTema");
+    var btnTreinar = document.getElementById("btnTreinarErros");
+    var btnLimpar = document.getElementById("btnLimparErros");
+
+    if (qtd === 0) {
+      infoEl.innerText = "Nenhum par difícil registrado neste tema";
+      btnTreinar.disabled = true;
+      btnLimpar.disabled = true;
+    } else {
+      infoEl.innerText = qtd === 1 ? "1 par difícil registrado" : qtd + " pares difíceis registrados";
+      btnTreinar.disabled = false;
+      btnLimpar.disabled = false;
+    }
+  }
+
+  function registrarParDificil(tema, parObj) {
+    if (!historicoErros[tema]) {
+      historicoErros[tema] = [];
+    }
+    var lista = historicoErros[tema];
+    var encontrado = false;
+    for (var i = 0; i < lista.length; i++) {
+      if (lista[i].chave === parObj.chave) {
+        lista[i].erros += 1;
+        encontrado = true;
+        break;
+      }
+    }
+    if (!encontrado) {
+      lista.push({
+        chave: parObj.chave,
+        c1: parObj.c1,
+        c2: parObj.c2,
+        erros: 1
+      });
+    }
+    lista.sort(function(a, b) {
+      return b.erros - a.erros;
+    });
+    if (lista.length > 20) {
+      historicoErros[tema] = lista.slice(0, 20);
+    }
+    atualizarPainelErros();
+    salvarDadosNoArquivo();
+  }
+
+  function removerParDificil(tema, chave) {
+    if (!historicoErros[tema]) return;
+    var novaLista = [];
+    for (var i = 0; i < historicoErros[tema].length; i++) {
+      if (historicoErros[tema][i].chave !== chave) {
+        novaLista.push(historicoErros[tema][i]);
+      }
+    }
+    historicoErros[tema] = novaLista;
+    atualizarPainelErros();
+    salvarDadosNoArquivo();
+  }
+
+  function limparErrosTemaAtual() {
+    var tema = document.getElementById("temaCartas").value;
+    historicoErros[tema] = [];
+    atualizarPainelErros();
+    salvarDadosNoArquivo();
+    if (modoTreinoErrosAtivo) {
+      modoTreinoErrosAtivo = false;
+      novoJogo(false);
+    }
+  }
+
+  function iniciarTreinoDeErros() {
+    var tema = document.getElementById("temaCartas").value;
+    var lista = historicoErros[tema] || [];
+    if (lista.length === 0) return;
+    novoJogo(true);
+  }
+
+  function aoAlterarTempoPreview() {
+    salvarDadosNoArquivo();
+    novoJogo(false);
+  }
+
+  function limparTimers() {
+    if (intervaloTempo) {
+      clearInterval(intervaloTempo);
+      intervaloTempo = null;
+    }
+    if (timeoutPreview) {
+      clearTimeout(timeoutPreview);
+      timeoutPreview = null;
+    }
+    if (intervaloCountdown) {
+      clearInterval(intervaloCountdown);
+      intervaloCountdown = null;
+    }
+  }
+
+  function iniciarCronometro() {
+    if (intervaloTempo) return;
+    intervaloTempo = setInterval(function() {
+      segundos++;
+      document.getElementById("tempo").innerText = formatarTempo(segundos);
+    }, 1000);
+  }
+
+  function embaralhar(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = array[i];
+      array[i] = array[j];
+      array[j] = temp;
+    }
+    return array;
+  }
+
+  function criarParDefinicao(chave, c1, c2) {
+    return { chave: chave, c1: c1, c2: c2 };
+  }
+
+  function gerarDefinicoesPares(tema, qtdPares) {
+    var definicoes = [];
+
+    if (tema === "tabuada") {
+      var usados = {};
+      while (definicoes.length < qtdPares) {
+        var a = Math.floor(Math.random() * 8) + 2;
+        var b = Math.floor(Math.random() * 9) + 2;
+        var prod = a * b;
+        var chave = Math.min(a, b) + "x" + Math.max(a, b);
+        if (!usados[chave] && !usados["res_" + prod]) {
+          usados[chave] = true;
+          usados["res_" + prod] = true;
+          definicoes.push(criarParDefinicao(
+            "tab_" + a + "x" + b,
+            { texto: a + " × " + b, textMode: true },
+            { texto: String(prod), textMode: true }
+          ));
+        }
+      }
+    } else if (tema === "operacoes") {
+      var ops = ["+", "-", "×", "÷"];
+      var resultadosUsados = {};
+      var contasUsadas = {};
+      while (definicoes.length < qtdPares) {
+        var op = ops[definicoes.length % ops.length];
+        var a, b, res, expr;
+        if (op === "+") {
+          a = Math.floor(Math.random() * 20) + 4;
+          b = Math.floor(Math.random() * 20) + 3;
+          res = a + b;
+          expr = a + " + " + b;
+        } else if (op === "-") {
+          b = Math.floor(Math.random() * 15) + 3;
+          res = Math.floor(Math.random() * 25) + 4;
+          a = b + res;
+          expr = a + " − " + b;
+        } else if (op === "×") {
+          a = Math.floor(Math.random() * 8) + 2;
+          b = Math.floor(Math.random() * 9) + 2;
+          res = a * b;
+          expr = a + " × " + b;
+        } else {
+          b = Math.floor(Math.random() * 8) + 2;
+          res = Math.floor(Math.random() * 9) + 2;
+          a = b * res;
+          expr = a + " ÷ " + b;
+        }
+        if (!resultadosUsados[res] && !contasUsadas[expr]) {
+          resultadosUsados[res] = true;
+          contasUsadas[expr] = true;
+          definicoes.push(criarParDefinicao(
+            "op_" + expr,
+            { texto: expr, textMode: true },
+            { texto: String(res), textMode: true }
+          ));
+        }
+      }
+    } else if (tema === "bandeiras") {
+      var poolB = embaralhar(TEMA_BANDEIRAS.slice()).slice(0, qtdPares);
+      for (var i = 0; i < poolB.length; i++) {
+        var itemB = poolB[i];
+        definicoes.push(criarParDefinicao(
+          "flag_" + itemB.code,
+          { flag: itemB.flag, code: itemB.code, tipo: "flag", textMode: false },
+          { texto: itemB.nome, textMode: true }
+        ));
+      }
+    } else if (tema === "ingles") {
+      var poolI = embaralhar(TEMA_INGLES.slice()).slice(0, qtdPares);
+      for (var j = 0; j < poolI.length; j++) {
+        var itemI = poolI[j];
+        definicoes.push(criarParDefinicao(
+          "en_" + itemI.en,
+          { texto: itemI.en, tag: "EN", textMode: true },
+          { texto: itemI.pt, tag: "PT", textMode: true }
+        ));
+      }
+    } else {
+      var listaBase = TEMAS_ICONES[tema] || TEMAS_ICONES.animais;
+      var pool = embaralhar(listaBase.slice()).slice(0, qtdPares);
+      for (var k = 0; k < pool.length; k++) {
+        definicoes.push(criarParDefinicao(
+          tema + "_" + pool[k],
+          { texto: pool[k], textMode: false },
+          { texto: pool[k], textMode: false }
+        ));
+      }
+    }
+
+    return definicoes;
+  }
+
+  function novoJogo(treinoErros) {
+    limparTimers();
+    bloqueado = false;
+    cartasViradas = [];
+    movimentos = 0;
+    paresEncontrados = 0;
+    segundos = 0;
+    jogoIniciado = false;
+    tentativasPorPar = {};
+    modoTreinoErrosAtivo = Boolean(treinoErros);
+
+    var dif = document.getElementById("dificuldade").value;
+    var tema = document.getElementById("temaCartas").value;
+    var segPreview = parseInt(document.getElementById("tempoPreview").value, 10) || 0;
+
+    renderizarRecordes();
+    atualizarPainelErros();
+
+    var paresDesejados = dif === "facil" ? 6 : (dif === "medio" ? 8 : 10);
+    var definicoes = [];
+
+    if (modoTreinoErrosAtivo) {
+      var errosTema = (historicoErros[tema] || []).slice(0, paresDesejados);
+      for (var e = 0; e < errosTema.length; e++) {
+        definicoes.push(criarParDefinicao(errosTema[e].chave, errosTema[e].c1, errosTema[e].c2));
+      }
+      if (definicoes.length < paresDesejados) {
+        var extras = gerarDefinicoesPares(tema, paresDesejados + definicoes.length);
+        var chavesJa = {};
+        for (var x = 0; x < definicoes.length; x++) {
+          chavesJa[definicoes[x].chave] = true;
+        }
+        for (var y = 0; y < extras.length && definicoes.length < paresDesejados; y++) {
+          if (!chavesJa[extras[y].chave]) {
+            definicoes.push(extras[y]);
+            chavesJa[extras[y].chave] = true;
+          }
+        }
+      }
+    } else {
+      definicoes = gerarDefinicoesPares(tema, paresDesejados);
+    }
+
+    totalPares = definicoes.length;
+    var colunas = totalPares <= 8 ? 4 : 5;
+
+    var baralho = [];
+    for (var i = 0; i < definicoes.length; i++) {
+      var def = definicoes[i];
+      var pairId = "pair_" + i;
+      baralho.push({ pairId: pairId, def: def, face: def.c1, estado: "hidden" });
+      baralho.push({ pairId: pairId, def: def, face: def.c2, estado: "hidden" });
+    }
+
+    document.getElementById("movimentos").innerText = "0";
+    document.getElementById("pares").innerText = "0/" + totalPares;
+    document.getElementById("tempo").innerText = "00:00";
+
+    cartas = embaralhar(baralho);
+    renderizarTabuleiro(colunas, segPreview > 0);
+    ajustarJanelaAoConteudo();
+
+    var fb = document.getElementById("feedback");
+    if (segPreview > 0) {
+      bloqueado = true;
+      var segRestantes = segPreview;
+      fb.className = "feedback preview-msg";
+      fb.innerText = "Memorize as cartas! Escondendo em " + segRestantes + "s...";
+
+      intervaloCountdown = setInterval(function() {
+        segRestantes--;
+        if (segRestantes > 0) {
+          fb.innerText = "Memorize as cartas! Escondendo em " + segRestantes + "s...";
+        }
+      }, 1000);
+
+      timeoutPreview = setTimeout(function() {
+        if (intervaloCountdown) {
+          clearInterval(intervaloCountdown);
+          intervaloCountdown = null;
+        }
+        for (var k = 0; k < cartas.length; k++) {
+          cartas[k].estado = "hidden";
+          atualizarVisualCarta(k);
+        }
+        bloqueado = false;
+        fb.className = modoTreinoErrosAtivo ? "feedback warn-msg" : "feedback";
+        fb.innerText = modoTreinoErrosAtivo ? "Modo Treino de Erros ativo!" : "Valendo! Clique em uma carta";
+      }, segPreview * 1000);
+    } else {
+      fb.className = modoTreinoErrosAtivo ? "feedback warn-msg" : "feedback";
+      fb.innerText = modoTreinoErrosAtivo ? "Modo Treino de Erros: acerte para limpar!" : "Clique em uma carta para começar";
+    }
+  }
+
+  function obterHtmlFrenteCarta(face) {
+    if (face.tipo === "flag") {
+      return '<span class="flag-code">' + face.code + '</span><span class="flag-emoji">' + face.flag + '</span>';
+    }
+    if (face.tag) {
+      return '<span class="lang-tag">' + face.tag + '</span>' + face.texto;
+    }
+    return face.texto;
+  }
+
+  function atualizarVisualCarta(idx) {
+    var btn = document.getElementById("card_" + idx);
+    if (!btn) return;
+    var carta = cartas[idx];
+    var baseClass = "card" + (carta.face.textMode ? " text-mode" : "");
+
+    if (carta.estado === "hidden") {
+      btn.className = baseClass;
+      btn.innerHTML = "?";
+    } else if (carta.estado === "previewing") {
+      btn.className = baseClass + " previewing";
+      btn.innerHTML = obterHtmlFrenteCarta(carta.face);
+    } else if (carta.estado === "revealed") {
+      btn.className = baseClass + " revealed";
+      btn.innerHTML = obterHtmlFrenteCarta(carta.face);
+    } else if (carta.estado === "matched") {
+      btn.className = baseClass + " matched";
+      btn.innerHTML = obterHtmlFrenteCarta(carta.face);
+    } else if (carta.estado === "wrong") {
+      btn.className = baseClass + " wrong";
+      btn.innerHTML = obterHtmlFrenteCarta(carta.face);
+    }
+  }
+
+  function renderizarTabuleiro(colunas, iniciarRevelado) {
+    var wrapper = document.getElementById("boardWrapper");
+    wrapper.className = "board-wrapper" + (colunas === 5 ? " board-5col" : "");
+
+    var linhas = Math.ceil(cartas.length / colunas);
+    var html = '<table class="memory-table">';
+    var idx = 0;
+
+    for (var r = 0; r < linhas; r++) {
+      html += "<tr>";
+      for (var c = 0; c < colunas; c++) {
+        if (idx < cartas.length) {
+          cartas[idx].estado = iniciarRevelado ? "previewing" : "hidden";
+          var baseClass = "card" +
+            (cartas[idx].face.textMode ? " text-mode" : "") +
+            (iniciarRevelado ? " previewing" : "");
+          var conteudo = iniciarRevelado ? obterHtmlFrenteCarta(cartas[idx].face) : "?";
+          html += '<td><button type="button" id="card_' + idx + '" class="' + baseClass + '" onclick="aoClicarCarta(' + idx + ')">' + conteudo + '</button></td>';
+          idx++;
+        } else {
+          html += "<td></td>";
+        }
+      }
+      html += "</tr>";
+    }
+    html += "</table>";
+    wrapper.innerHTML = html;
+  }
+
+  function aoClicarCarta(idx) {
+    if (bloqueado) return;
+    var carta = cartas[idx];
+    if (!carta || carta.estado !== "hidden") return;
+
+    if (!jogoIniciado) {
+      jogoIniciado = true;
+      iniciarCronometro();
+      if (!modoTreinoErrosAtivo) {
+        document.getElementById("feedback").innerText = "";
+      }
+    }
+
+    carta.estado = "revealed";
+    atualizarVisualCarta(idx);
+    cartasViradas.push(idx);
+
+    if (cartasViradas.length === 2) {
+      movimentos++;
+      document.getElementById("movimentos").innerText = movimentos;
+      verificarPar();
+    }
+  }
+
+  function verificarPar() {
+    var idx1 = cartasViradas[0];
+    var idx2 = cartasViradas[1];
+    var c1 = cartas[idx1];
+    var c2 = cartas[idx2];
+    var tema = document.getElementById("temaCartas").value;
+
+    if (c1.pairId === c2.pairId) {
+      tocarSom("match");
+      c1.estado = "matched";
+      c2.estado = "matched";
+      atualizarVisualCarta(idx1);
+      atualizarVisualCarta(idx2);
+      cartasViradas = [];
+      paresEncontrados++;
+      document.getElementById("pares").innerText = paresEncontrados + "/" + totalPares;
+
+      if (modoTreinoErrosAtivo && !tentativasPorPar[c1.def.chave]) {
+        removerParDificil(tema, c1.def.chave);
+      }
+
+      if (paresEncontrados === totalPares) {
+        finalizarPartida();
+      }
+    } else {
+      bloqueado = true;
+      c1.estado = "wrong";
+      c2.estado = "wrong";
+      atualizarVisualCarta(idx1);
+      atualizarVisualCarta(idx2);
+
+      tentativasPorPar[c1.def.chave] = (tentativasPorPar[c1.def.chave] || 0) + 1;
+      tentativasPorPar[c2.def.chave] = (tentativasPorPar[c2.def.chave] || 0) + 1;
+
+      if (tentativasPorPar[c1.def.chave] >= 2) {
+        registrarParDificil(tema, c1.def);
+      }
+      if (tentativasPorPar[c2.def.chave] >= 2) {
+        registrarParDificil(tema, c2.def);
+      }
+
+      setTimeout(function() {
+        c1.estado = "hidden";
+        c2.estado = "hidden";
+        atualizarVisualCarta(idx1);
+        atualizarVisualCarta(idx2);
+        cartasViradas = [];
+        bloqueado = false;
+      }, 750);
+    }
+  }
+
+  function finalizarPartida() {
+    limparTimers();
+    tocarSom("win");
+
+    var tema = document.getElementById("temaCartas").value;
+    var dif = document.getElementById("dificuldade").value;
+    var fb = document.getElementById("feedback");
+    fb.className = "feedback ok";
+
+    if (modoTreinoErrosAtivo) {
+      modoTreinoErrosAtivo = false;
+      fb.innerText = "Treino concluído em " + movimentos + " mov (" + formatarTempo(segundos) + ")!";
+      return;
+    }
+
+    if (!recordes[tema]) {
+      recordes[tema] = { facil: null, medio: null, dificil: null };
+    }
+
+    var atual = recordes[tema][dif];
+    var novoRecorde = false;
+
+    if (!atual || movimentos < atual.movimentos || (movimentos === atual.movimentos && segundos < atual.tempo)) {
+      recordes[tema][dif] = { movimentos: movimentos, tempo: segundos };
+      novoRecorde = true;
+      salvarDadosNoArquivo();
+      renderizarRecordes();
+    }
+
+    fb.innerText = (novoRecorde ? "Novo recorde em " + NOMES_TEMAS[tema] + "! " : "Parabéns! ") +
+      "Concluído em " + movimentos + " mov (" + formatarTempo(segundos) + ").";
+  }
+
+  function zerarRecordes() {
+    var tema = document.getElementById("temaCartas").value;
+    var nomeTema = NOMES_TEMAS[tema] || tema;
+    if (!confirm("Deseja apagar os recordes e os erros salvos do tema " + nomeTema + "?")) {
+      return;
+    }
+    recordes[tema] = { facil: null, medio: null, dificil: null };
+    historicoErros[tema] = [];
+    renderizarRecordes();
+    atualizarPainelErros();
+    salvarDadosNoArquivo();
+    atualizarStatus("Dados de " + nomeTema + " zerados", false);
+  }
+
+  function iniciar() {
+    detectarTemaWindows();
+    carregarDadosDoArquivo();
+    atualizarVisualSom();
+    renderizarRecordes();
+    atualizarPainelErros();
+    novoJogo(false);
+  }
+</script>
+</head>
+<body onload="iniciar()">
+  <div class="container" id="mainContainer">
+    <div class="header-bar">
+      <h1>Jogo da Memória</h1>
+      <div class="header-controls">
+        <button type="button" class="btn-icon" id="btnAlternarSom" onclick="alternarSom()">🔊 Som</button>
+        <button type="button" class="btn-icon" id="btnAlternarTema" onclick="alternarTemaManual()">🌙 Escuro</button>
+      </div>
+    </div>
+
+    <div class="config-bar">
+      <div class="config-group">
+        <label for="temaCartas">Tema:</label>
+        <select id="temaCartas" onchange="novoJogo(false)">
+          <option value="animais" selected>Animais</option>
+          <option value="frutas">Frutas</option>
+          <option value="objetos">Objetos</option>
+          <option value="bandeiras">Bandeiras (País)</option>
+          <option value="ingles">Inglês ↔ Português</option>
+          <option value="tabuada">Tabuada (×)</option>
+          <option value="operacoes">Operações (+ − × ÷)</option>
+        </select>
+      </div>
+
+      <div class="config-group">
+        <label for="dificuldade">Nível:</label>
+        <select id="dificuldade" onchange="novoJogo(false)">
+          <option value="facil">Fácil (6)</option>
+          <option value="medio" selected>Médio (8)</option>
+          <option value="dificil">Difícil (10)</option>
+        </select>
+      </div>
+
+      <div class="config-group">
+        <label for="tempoPreview">Pré-ver:</label>
+        <select id="tempoPreview" onchange="aoAlterarTempoPreview()">
+          <option value="0" selected>Não</option>
+          <option value="2">2s</option>
+          <option value="3">3s</option>
+          <option value="5">5s</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-item">
+        <span>Movimentos</span>
+        <strong id="movimentos">0</strong>
+      </div>
+      <div class="score-item pares">
+        <span>Pares</span>
+        <strong id="pares">0/8</strong>
+      </div>
+      <div class="score-item tempo">
+        <span>Tempo</span>
+        <strong id="tempo">00:00</strong>
+      </div>
+    </div>
+
+    <div class="board-wrapper" id="boardWrapper"></div>
+
+    <div class="feedback" id="feedback">Clique em uma carta para começar</div>
+
+    <div class="errors-bar">
+      <span class="errors-info" id="infoErrosTema">Nenhum par difícil registrado neste tema</span>
+      <div class="errors-actions">
+        <button type="button" class="btn-train-errors" id="btnTreinarErros" onclick="iniciarTreinoDeErros()" disabled>Treinar erros</button>
+        <button type="button" class="btn-clear-errors" id="btnLimparErros" onclick="limparErrosTemaAtual()" disabled>Limpar</button>
+      </div>
+    </div>
+
+    <div class="records-section">
+      <div class="records-header">
+        <div>
+          <span class="records-title">Recordes</span>
+          <span class="records-theme-tag" id="tagTemaRecorde">Animais</span>
+        </div>
+        <button type="button" class="btn-primary-sm" onclick="novoJogo(false)">Novo Jogo</button>
+      </div>
+      <table class="records-table">
+        <tr>
+          <td class="record-card">
+            <span>Fácil (6)</span>
+            <strong id="rec-facil">—</strong>
+          </td>
+          <td class="record-card">
+            <span>Médio (8)</span>
+            <strong id="rec-medio">—</strong>
+          </td>
+          <td class="record-card">
+            <span>Difícil (10)</span>
+            <strong id="rec-dificil">—</strong>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <span class="save-status" id="statusArquivo">Salva em historico_memoria.json</span>
+      <div class="action-buttons">
+        <button type="button" class="btn-danger-soft" onclick="zerarRecordes()">Zerar Tema</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
